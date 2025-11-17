@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    // Regra para a coleção 'users'
+    match /users/{userId} {
+      // Permite que qualquer um crie um documento de usuário (necessário para o cadastro)
+      allow create: if request.auth != null;
+      // Permite que um usuário leia, atualize ou delete seu próprio perfil
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Regra para a coleção 'pets'
+    match /pets/{petId} {
+      // Leitura: O usuário deve ser o dono OU estar na lista de 'sharedWith'.
+      allow read: if request.auth != null && (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.sharedWith);
+      // Escrita (Update/Delete): Apenas o dono pode alterar ou deletar.
+      allow update, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      // Criação: Qualquer usuário autenticado pode criar um pet.
+      allow create: if request.auth != null;
+    }
+    
+    // Regra para a coleção 'careLocations' (Locais de Cuidado Globais)
+    match /careLocations/{locationId} {
+        // Leitura, Criação, Atualização, Deleção: Apenas o dono do registro pode manipular.
+        allow read, write: if request.auth != null && (resource == null || resource.data.ownerId == request.auth.uid);
+    }
+  }
+}

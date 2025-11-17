@@ -1,0 +1,8 @@
+
+[
+  {
+    "origin": ["http://localhost:9002", "https://petsignal.com.br"],
+    "method": ["GET", "PUT", "POST", "DELETE"],
+    "maxAgeSeconds": 3600
+  }
+]

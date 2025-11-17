@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // As regras existentes permitem leitura pública de fotos de perfil e de pets.
+    match /profile-photos/{allPaths=**} {
+      allow read;
+    }
+    match /pet-photos/{allPaths=**} {
+      allow read;
+    }
+
+    // Regra CORRIGIDA: Permite que um usuário autenticado leia e escreva em qualquer
+    // arquivo dentro de um diretório com seu próprio ID de usuário.
+    // Isso cobre o upload de comprovantes de vacina, exames e anexos de consulta.
+    match /{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
